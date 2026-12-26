@@ -83,3 +83,36 @@ class Font:
             if i + 1 < len(names):
                 x += self.kern.get((g, names[i + 1]), 0) + self.track
         return pen.getCommands(), bpen.bounds
+
+
+def lockup(out_dir, name, font, text, outline, mark, mono):
+    """Writes the logo, the mark, their one-colour versions, the app icon and the favicon. `outline` draws the
+    wordmark, `mark` and `mono` the mark in a theme's colours. Returns the head of the product's SVG files, with
+    its viewBox left open, and the logo's viewBox.
+    """
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{{}}" role="img" aria-label="{name}"><title>{name}</title>'
+
+    # Full logo: font size F, mark box 1.45 F centred on half the cap height, gap 0.3 F (NeoDesk's lockup).
+    F = 100.0
+    s = F / font.upem
+    M = 1.45 * F
+    unit = M / 48.0                  # the mark box is the 8..56 window of the 64 grid
+    mark_y = -(font.cap * s) / 2 - M / 2
+    d, (bx0, by0, bx1, by1) = outline(text, s, M + 0.3 * F)
+    minx = 2 * unit
+    miny, maxy = min(mark_y + 2 * unit, by0), max(mark_y + 46 * unit, by1)
+    vb = f"{minx:.2f} {miny:.2f} {bx1 - minx:.2f} {maxy - miny:.2f}"
+    mt = f"translate({-8 * unit:.3f} {mark_y - 8 * unit:.3f}) scale({unit:.5f})"
+
+    for mode, p in COLORS.items():
+        for kind, draw in (("", mark), ("-mono", mono)):
+            write(out_dir, f"mark{kind}-on-{mode}.svg", head.format("10 10 44 44") + draw(p) + "</svg>")
+            write(out_dir, f"logo{kind}-on-{mode}.svg", head.format(vb) + f'<g transform="{mt}">{draw(p)}</g>'
+                  f'<path fill="{p["text"]}" d="{d}"/></svg>')
+
+    # App icon and favicon: the mark at 0.66 on the console's dark tile.
+    tile = (f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
+            f'<g transform="translate(32 32) scale(.66) translate(-32 -32)">{mark(COLORS["dark"])}</g></svg>')
+    write(out_dir, "app-icon.svg", head.format("0 0 64 64") + tile)
+    write(out_dir, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + tile)
+    return head, vb

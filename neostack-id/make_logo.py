@@ -24,7 +24,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from arcs import path_d
-from logo import COLORS, TILE, Font, write
+from logo import Font, lockup
 
 font_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "fonts", "FunnelDisplay.ttf")
 out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "svg")
@@ -94,31 +94,7 @@ def mono(p):
 
 if __name__ == "__main__":
     os.makedirs(out_dir, exist_ok=True)
-    head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="{}" role="img" aria-label="NeoStack ID"><title>NeoStack ID</title>'
-
-    # Full logo: font size F, mark box 1.45 F centred on half the cap height, gap 0.3 F (NeoDesk's lockup).
-    F = 100.0
-    s = F / font.upem
-    M = 1.45 * F
-    unit = M / 48.0                  # the mark box is the 8..56 window of the 64 grid
-    mark_y = -(font.cap * s) / 2 - M / 2
-    d, (bx0, by0, bx1, by1) = font.outline(TEXT, s, M + 0.3 * F)
-    minx = 2 * unit
-    miny, maxy = min(mark_y + 2 * unit, by0), max(mark_y + 46 * unit, by1)
-    vb = f"{minx:.2f} {miny:.2f} {bx1 - minx:.2f} {maxy - miny:.2f}"
-    mt = f"translate({-8 * unit:.3f} {mark_y - 8 * unit:.3f}) scale({unit:.5f})"
-
-    for mode, p in COLORS.items():
-        for kind, draw in (("", mark), ("-mono", mono)):
-            write(out_dir, f"mark{kind}-on-{mode}.svg", head.format("10 10 44 44") + draw(p) + "</svg>")
-            write(out_dir, f"logo{kind}-on-{mode}.svg", head.format(vb) + f'<g transform="{mt}">{draw(p)}</g>'
-                  f'<path fill="{p["text"]}" d="{d}"/></svg>')
-
-    # App icon and favicon: the mark at 0.66 on the console's dark tile.
-    tile = (f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
-            f'<g transform="translate(32 32) scale(.66) translate(-32 -32)">{mark(COLORS["dark"])}</g></svg>')
-    write(out_dir, "app-icon.svg", head.format("0 0 64 64") + tile)
-    write(out_dir, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + tile)
+    _, vb = lockup(out_dir, "NeoStack ID", font, TEXT, font.outline, mark, mono)
 
     x0, y0, x1, y1 = BODY.union(SHACKLE).bounds
     print(f"mark x {x0:g}..{x1:g}, y {y0:g}..{y1:g}, body top {BODY_TOP:g}")

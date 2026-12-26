@@ -3,6 +3,9 @@ the wordmark's font and how a file is written. Needs fontTools.
 """
 import os
 
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -66,3 +69,17 @@ class Font:
         self.cap = font["OS/2"].sCapHeight
         self.kern = kern_table(font)
         self.track = -0.03 * self.upem
+
+    def outline(self, text, s, x0, y0=0.0):
+        """The path and the bounds of text at `s` px per unit, its baseline at y0, starting at x0."""
+        pen, bpen = SVGPathPen(self.gs), BoundsPen(self.gs)
+        x = 0.0
+        names = [self.cmap[ord(ch)] for ch in text]
+        for i, g in enumerate(names):
+            t = (s, 0, 0, -s, x0 + x * s, y0)
+            for target in (pen, bpen):
+                self.gs[g].draw(TransformPen(target, t))
+            x += self.hmtx[g][0]
+            if i + 1 < len(names):
+                x += self.kern.get((g, names[i + 1]), 0) + self.track
+        return pen.getCommands(), bpen.bounds

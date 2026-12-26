@@ -17,10 +17,6 @@ import math
 import os
 import sys
 
-from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 from logo import COLORS, TILE, Font, num, write
@@ -32,21 +28,6 @@ out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "svg")
 
 font = Font(font_path)
 TEXT = "neostack"
-
-
-def outline(text, s, x0, y0=0.0):
-    pen, bpen = SVGPathPen(font.gs), BoundsPen(font.gs)
-    x = 0.0
-    names = [font.cmap[ord(ch)] for ch in text]
-    for i, g in enumerate(names):
-        t = (s, 0, 0, -s, x0 + x * s, y0)
-        for target in (pen, bpen):
-            font.gs[g].draw(TransformPen(target, t))
-        x += font.hmtx[g][0]
-        if i + 1 < len(names):
-            x += font.kern.get((g, names[i + 1]), 0) + font.track
-    return pen.getCommands(), bpen.bounds
-
 
 # ---------------------------------------------------------------- the mark's shapes
 
@@ -137,7 +118,7 @@ if __name__ == "__main__":
     M = 1.45 * F
     unit = M / 48.0                  # the mark box is the 8..56 window of the 64 grid
     mark_y = -(font.cap * s) / 2 - M / 2
-    d, (bx0, by0, bx1, by1) = outline(TEXT, s, M + 0.3 * F)
+    d, (bx0, by0, bx1, by1) = font.outline(TEXT, s, M + 0.3 * F)
     minx = 2 * unit
     miny, maxy = min(mark_y + 2 * unit, by0), max(mark_y + 46 * unit, by1)
     vb = f"{minx:.2f} {miny:.2f} {bx1 - minx:.2f} {maxy - miny:.2f}"

@@ -83,9 +83,6 @@ def outline(text, scale, x0, y0=0.0, track=TRACK, glyphs=None, advances=None):
             x += KERN.get((g, names[i + 1]), 0) + track
     return pen.getCommands(), bpen.bounds
 
-def wordmark(scale, x0):
-    return outline(TEXT, scale, x0)
-
 COLORS = {
     "dark":  {"a": "#58a6ff", "m": "#3fd0c4", "b": "#a3e635", "text": "#e4e7e7"},
     "light": {"a": "#1f6feb", "m": "#0f9e96", "b": "#4d8f06", "text": "#1b1e1f"},
@@ -118,7 +115,7 @@ cy = -(cap * s) / 2              # vertical centre of the mark
 mark_x = 0.0
 mark_y = cy - M / 2
 text_x = M + gap
-d, (bx0, by0, bx1, by1) = wordmark(s, text_x)
+d, (bx0, by0, bx1, by1) = outline(TEXT, s, text_x)
 shape_l = mark_x + (10 - 8) * unit
 shape_t = mark_y + (10 - 8) * unit
 shape_b = mark_y + (54 - 8) * unit

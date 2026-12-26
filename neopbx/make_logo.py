@@ -304,11 +304,6 @@ def path_d(g):
     return "".join(out)
 
 
-def path(g, fill):
-    rule = ' fill-rule="evenodd"' if any(p.interiors for p in parts(g)) else ""
-    return f'<path fill="{fill}"{rule} d="{path_d(g)}"/>'
-
-
 # ---------------------------------------------------------------- the files
 
 COLORS = {

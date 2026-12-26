@@ -24,6 +24,9 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+from logo import COLORS, TILE, num, write
+
 font_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "fonts", "FunnelDisplay.ttf")
 out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "svg")
 
@@ -112,16 +115,12 @@ LIME_Y = 10 + HALF                       # the slabs' middle lines
 BLUE_Y = 54 - HALF
 
 
-def _n(v):
-    return f"{v:.3f}".rstrip("0").rstrip(".")
-
-
 def _pt(x, y):
-    return f"{_n(32 + x)} {_n(y)}"
+    return f"{num(32 + x)} {num(y)}"
 
 
 def _arc(x, y, sweep=1):
-    return f"A{_n(RX)} {_n(RY)} 0 0 {sweep} {_pt(x, y)}"
+    return f"A{num(RX)} {num(RY)} 0 0 {sweep} {_pt(x, y)}"
 
 
 def slab(cy):
@@ -154,12 +153,6 @@ def under(upper_y, lower_y):
 
 # ---------------------------------------------------------------- the files
 
-COLORS = {
-    "dark": {"a": "#58a6ff", "m": "#3fd0c4", "b": "#a3e635", "text": "#e4e7e7"},
-    "light": {"a": "#1f6feb", "m": "#0f9e96", "b": "#4d8f06", "text": "#1b1e1f"},
-}
-TILE = "#141616"
-
 # Stacked like NeoDesk's mark: the blue slab, the lime slab, then the overlap on top.
 D_BLUE = slab(BLUE_Y)
 D_LIME = slab(LIME_Y)
@@ -175,11 +168,6 @@ def mark(p):
 
 def mono(p):
     return f'<path fill="{p["text"]}" d="{D_MONO}"/>'
-
-
-def write(name, svg):
-    with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline="\n") as f:
-        f.write(svg + "\n")
 
 
 if __name__ == "__main__":
@@ -200,15 +188,15 @@ if __name__ == "__main__":
 
     for mode, p in COLORS.items():
         for kind, draw in (("", mark), ("-mono", mono)):
-            write(f"mark{kind}-on-{mode}.svg", head.format("10 10 44 44") + draw(p) + "</svg>")
-            write(f"logo{kind}-on-{mode}.svg", head.format(vb) + f'<g transform="{mt}">{draw(p)}</g>'
+            write(out_dir, f"mark{kind}-on-{mode}.svg", head.format("10 10 44 44") + draw(p) + "</svg>")
+            write(out_dir, f"logo{kind}-on-{mode}.svg", head.format(vb) + f'<g transform="{mt}">{draw(p)}</g>'
                   f'<path fill="{p["text"]}" d="{d}"/></svg>')
 
     # App icon and favicon: the mark at 0.66 on the console's dark tile.
     tile = (f'<rect width="64" height="64" rx="14" fill="{TILE}"/>'
             f'<g transform="translate(32 32) scale(.66) translate(-32 -32)">{mark(COLORS["dark"])}</g></svg>')
-    write("app-icon.svg", head.format("0 0 64 64") + tile)
-    write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + tile)
+    write(out_dir, "app-icon.svg", head.format("0 0 64 64") + tile)
+    write(out_dir, "favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + tile)
 
     x, y = crossing(LIME_Y, BLUE_Y)
     print(f"slab {WIDTH:g} x {2 * HALF:g}, corners {RX:.4f} x {RY:.4f} around {C:.4f} and {C * FLAT:.4f} from the middle")

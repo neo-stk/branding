@@ -196,14 +196,15 @@ if __name__ == "__main__":
     tx, ty = round(54 - k * ax, 3), round(54 - k * ay, 3)
     assert shapely.minimum_bounding_radius(SQUARE.union(CIRCLE)) * k < 33
 
-    def vector(paths):
+    def vector(size, k, tx, ty, paths):
+        """An Android drawable of `size` dp with the mark's grid scaled by k and moved by tx and ty."""
         rows = "".join(f'\n        <path android:fillColor="{fill}"{even} android:pathData="{d}" />'
                        for fill, even, d in paths)
         return ('<?xml version="1.0" encoding="utf-8"?>\n'
                 '<!-- From neodeskapp/branding, neopbx/make_logo.py. Do not edit by hand. -->\n'
                 '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-                '    android:width="108dp" android:height="108dp"\n'
-                '    android:viewportWidth="108" android:viewportHeight="108">\n'
+                f'    android:width="{size}dp" android:height="{size}dp"\n'
+                f'    android:viewportWidth="{size}" android:viewportHeight="{size}">\n'
                 f'    <group android:scaleX="{k:g}" android:scaleY="{k:g}" android:translateX="{tx:g}" android:translateY="{ty:g}">'
                 f'{rows}\n    </group>\n</vector>')
 
@@ -212,9 +213,9 @@ if __name__ == "__main__":
     c = COLORS["dark"]
     even = ' android:fillType="evenOdd"'
     android = {
-        "ic_launcher_foreground.xml": vector([(c["a"], "", D_SQUARE), (c["b"], even, D_CIRCLE), (c["m"], "", D_BOTH)]),
+        "ic_launcher_foreground.xml": vector(108, k, tx, ty, [(c["a"], "", D_SQUARE), (c["b"], even, D_CIRCLE), (c["m"], "", D_BOTH)]),
         # The launcher colours this layer itself (themed icons); only its shape counts.
-        "ic_launcher_monochrome.xml": vector([("#ffffff", even, D_MONO)]),
+        "ic_launcher_monochrome.xml": vector(108, k, tx, ty, [("#ffffff", even, D_MONO)]),
         "ic_launcher_background.xml": ('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
                                        f'    <color name="ic_launcher_background">{TILE}</color>\n</resources>'),
         "ic_launcher.xml": ('<?xml version="1.0" encoding="utf-8"?>\n'
@@ -231,15 +232,7 @@ if __name__ == "__main__":
     mx0, my0, mx1, my1 = mono_shape.bounds
     ks = round(22 / max(mx1 - mx0, my1 - my0), 4)
     sx, sy = round(12 - ks * (mx0 + mx1) / 2, 3), round(12 - ks * (my0 + my1) / 2, 3)
-    android["ic_stat_neopbx.xml"] = (
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<!-- From neodeskapp/branding, neopbx/make_logo.py. Do not edit by hand. -->\n'
-        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        '    android:width="24dp" android:height="24dp"\n'
-        '    android:viewportWidth="24" android:viewportHeight="24">\n'
-        f'    <group android:scaleX="{ks:g}" android:scaleY="{ks:g}" android:translateX="{sx:g}" android:translateY="{sy:g}">\n'
-        f'        <path android:fillColor="#ffffff"{even} android:pathData="{D_MONO}" />\n'
-        '    </group>\n</vector>')
+    android["ic_stat_neopbx.xml"] = vector(24, ks, sx, sy, [("#ffffff", even, D_MONO)])
 
     for name, text in android.items():
         with open(os.path.join(android_dir, name), "w", encoding="utf-8", newline="\n") as f:

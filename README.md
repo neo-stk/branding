@@ -28,7 +28,8 @@ them, and the rules for using them.
 - [neopbx/](neopbx/): the NeoPBX logo and app icon.
 - [neostack-id/](neostack-id/): the NeoStack ID logo and app icon.
 - [fonts/](fonts/): Funnel Display, the wordmarks' font.
-- [tools/](tools/): the scripts that turn the SVGs into PNG, ICO and ICNS files.
+- [tools/](tools/): what the logo scripts share, and the scripts that turn the SVGs into PNG, ICO
+  and ICNS files.
 
 Each product folder has the finished files in `svg/` and `png/`, a `make_logo.py` that draws them,
 and a README with the logo's geometry.

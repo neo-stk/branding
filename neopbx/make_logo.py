@@ -201,7 +201,7 @@ if __name__ == "__main__":
         rows = "".join(f'\n        <path android:fillColor="{fill}"{even} android:pathData="{d}" />'
                        for fill, even, d in paths)
         return ('<?xml version="1.0" encoding="utf-8"?>\n'
-                '<!-- From neodeskapp/branding, neopbx/make_logo.py. Do not edit by hand. -->\n'
+                '<!-- From neo-stk/branding, neopbx/make_logo.py. Do not edit by hand. -->\n'
                 '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
                 f'    android:width="{size}dp" android:height="{size}dp"\n'
                 f'    android:viewportWidth="{size}" android:viewportHeight="{size}">\n'
